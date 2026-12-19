@@ -31,7 +31,7 @@ export const useAuthStore = defineStore("auth", {
         }
 
         if (data.value) {
-          const token = useCookie("token");
+          const token = useAuthCookie();
           token.value = data.value.token;
           this.authenticated = true;
         }
@@ -45,7 +45,7 @@ export const useAuthStore = defineStore("auth", {
       }
     },
     logUserOut() {
-      const token = useCookie("token");
+      const token = useAuthCookie();
       this.authenticated = false;
       token.value = null;
     },

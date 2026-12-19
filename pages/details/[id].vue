@@ -95,9 +95,16 @@
           <tr>
             <td class="!p-8 font-bold">Website</td>
             <td>
-              <a :href="movie?.Website" target="_blank" class="text-blue-500">
+              <a
+                v-if="websiteUrl"
+                :href="websiteUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-blue-500"
+              >
                 {{ movie?.Website }}
               </a>
+              <span v-else>{{ movie?.Website }}</span>
             </td>
           </tr>
         </tbody>
@@ -148,6 +155,18 @@ const snackbarInfo = ref<SnackbarProps>({
 const route = useRoute();
 const id = route.params.id as string;
 const movie = ref<OmdbProps | null>(null);
+
+// Só aceita links http(s); evita URLs como "javascript:" vindas da API.
+const websiteUrl = computed(() => {
+  const website = movie.value?.Website;
+  if (!website) return null;
+  try {
+    const url = new URL(website);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+});
 
 onMounted(async () => {
   try {

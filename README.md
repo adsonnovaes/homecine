@@ -90,25 +90,28 @@ bun run preview
 
 ``` ts
 runtimeConfig: {
+	// privado: só existe no servidor
+	omdbApiKey: process.env.OMDB_API_KEY || "",
+	omdbApi: process.env.OMDB_API || "https://www.omdbapi.com/",
 	public: {
-		omdbApiKey: process.env.OMDB_API_KEY || "",
-		omdbApi: process.env.OMDB_API || "",
 		authApi: process.env.AUTH_API || "",
 	},
 },
 ```
 
-Foi definido no arquivo `nuxt.config.ts` as variáveis de ambiente utilizada na aplicação, logo, ao subir a aplicação na vercel (ou outra plataforma de produção) será necessário definir essas três variáveis. Existe um arquivo chamado `.env.example`, onde contém os nomes das variáveis:
-
+As variáveis de ambiente estão definidas no `nuxt.config.ts`. Ao subir a aplicação na Vercel (ou em outra plataforma), defina-as no painel do projeto. Os nomes estão no arquivo `.env.example`:
 
 ```.env
 OMDB_API_KEY=
 
-OMDB_API=http://www.omdbapi.com/
+OMDB_API=https://www.omdbapi.com/
 
 AUTH_API=https://dummyjson.com/auth/login
 ```
-Dessas três, somente a `OMDB_API_KEY` terá que ser gerada no site `https://www.omdbapi.com/`, para conseguir fazer as requisições, as outras duas são a própria api da OMDB e a outra uma fake api que realiza uma seção de autenticação simulada.
+
+Apenas a `OMDB_API_KEY` precisa ser gerada, no site `https://www.omdbapi.com/`. As outras duas são a própria API da OMDb e uma API fake que simula a autenticação.
+
+> **Segurança:** a chave da OMDb é privada e fica só no servidor. O front-end chama as rotas `/api/omdb/search` e `/api/omdb/:id` (em `server/api/omdb`), que adicionam a chave à requisição. Por isso o projeto precisa de deploy com servidor (`nuxt build`, que é o padrão da Vercel), não de `nuxt generate`. Em runtime, as variáveis também podem ser sobrescritas com `NUXT_OMDB_API_KEY`, `NUXT_OMDB_API` e `NUXT_PUBLIC_AUTH_API`.
 
 Para mandar para produção, utilizei a vercel, onde após logado e vinculado com a conta do github, é possível criar um novo projeto. Com a conta vinculada ao github os projetos aparecem e pode selecioná-lo. Ao fazer isso, a tela de configuração aparece em seguida e o que precisa adicionar. Nesse ponto que será adicionado as varáveis de ambiente.
 Após adicionar as variáveis de ambiente é só realizar o deploy, aguardar o build e por fim as urls geradas.

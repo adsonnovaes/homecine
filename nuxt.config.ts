@@ -9,6 +9,15 @@ export default defineNuxtConfig({
     transpile: ["vuetify"],
   },
 
+  css: ["~/assets/css/tailwind.css"],
+
+  postcss: {
+    plugins: {
+      tailwindcss: {},
+      autoprefixer: {},
+    },
+  },
+
   modules: [
     (_options, nuxt) => {
       nuxt.hooks.hook("vite:extendConfig", (config) => {
@@ -17,13 +26,14 @@ export default defineNuxtConfig({
       });
     },
     "@pinia/nuxt",
-    "@nuxtjs/tailwindcss",
   ],
 
   runtimeConfig: {
+    // Privado: disponível apenas no servidor (server/api/omdb).
+    // Pode ser sobrescrito em runtime com NUXT_OMDB_API_KEY / NUXT_OMDB_API.
+    omdbApiKey: process.env.OMDB_API_KEY || "",
+    omdbApi: process.env.OMDB_API || "https://www.omdbapi.com/",
     public: {
-      omdbApiKey: process.env.OMDB_API_KEY || "",
-      omdbApi: process.env.OMDB_API || "",
       authApi: process.env.AUTH_API || "",
     },
   },
