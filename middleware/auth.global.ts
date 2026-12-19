@@ -2,7 +2,7 @@ import { useAuthStore } from "~/store/auth";
 
 export default defineNuxtRouteMiddleware((to) => {
   const { authenticated } = storeToRefs(useAuthStore());
-  const token = useCookie("token");
+  const token = useAuthCookie();
 
   if (token.value) {
     authenticated.value = true;

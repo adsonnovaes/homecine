@@ -1,16 +1,16 @@
 import type { OmdbApiResponse } from "~/types/Omdb";
 
+// As requisições passam pelas rotas do servidor Nuxt (server/api/omdb),
+// que adicionam a chave da OMDb sem expô-la no bundle do cliente.
 export const useOmdbFetch = async (
   search: string,
   type: "movie" | "series" | "",
   page: number
 ): Promise<OmdbApiResponse> => {
-  const { omdbApi, omdbApiKey } = useRuntimeConfig().public;
-
   try {
-    const data = await $fetch<OmdbApiResponse | null>(
-      `${omdbApi}?apikey=${omdbApiKey}&s=${search}&type=${type}&page=${page}`
-    );
+    const data = await $fetch<OmdbApiResponse | null>("/api/omdb/search", {
+      query: { s: search, type, page },
+    });
 
     if (data && data.Response === "False") {
       throw new Error(`Erro na busca: ${data.Error}`);
@@ -29,14 +29,10 @@ export const useOmdbFetch = async (
   }
 };
 
-export const useOmdbFetchDetail = async (
-  imdbId: string
-): Promise<any> => {
-  const { omdbApi, omdbApiKey } = useRuntimeConfig().public;
-
+export const useOmdbFetchDetail = async (imdbId: string): Promise<any> => {
   try {
     const data = await $fetch<OmdbApiResponse | null>(
-      `${omdbApi}?apikey=${omdbApiKey}&i=${imdbId}`
+      `/api/omdb/${encodeURIComponent(imdbId)}`
     );
 
     if (data && data.Response === "False") {
